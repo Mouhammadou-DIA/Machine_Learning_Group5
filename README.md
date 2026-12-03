@@ -64,6 +64,8 @@ Before modeling, the following decisions are applied:
 
 ## Installation
 
+The tested environment uses **Python 3.13**. On Windows, Python and the required build tools must be available through the Microsoft Store, `py`, or your Python installation.
+
 It is recommended to use a virtual environment.
 
 ### Windows
@@ -86,15 +88,58 @@ python -m pip install -r requirements.txt
 
 ## Running the Notebook
 
-Start Jupyter Notebook:
+Run all commands from the project root directory, which contains `requirements.txt`, `exploration_donnees.ipynb`, and the `bank_marketing` folder.
+
+### Option 1: Jupyter Notebook
 
 ```bash
-jupyter notebook
+python -m ipykernel install --user --name bank-marketing --display-name "Python (bank-marketing)"
+python -m jupyter notebook
 ```
 
-Then open [exploration_donnees.ipynb](exploration_donnees.ipynb).
+Open [exploration_donnees.ipynb](exploration_donnees.ipynb), select the **Python (bank-marketing)** kernel, and choose **Run > Run All Cells**. Use the same project root as the notebook working directory so `bank_marketing/bank-additional-full.csv` is found.
 
-The notebook can also be opened and run in VS Code with a Python and Jupyter extension installed.
+### Option 2: VS Code
+
+1. Open the project folder in VS Code.
+2. Install the Microsoft Python and Jupyter extensions.
+3. Open [exploration_donnees.ipynb](exploration_donnees.ipynb).
+4. Select the `.venv` Python interpreter as the notebook kernel.
+5. Choose **Run All** or run the cells from top to bottom.
+
+The notebook reads the dataset from `bank_marketing/bank-additional-full.csv` and does not require downloading additional data.
+
+## Reproducibility
+
+The notebook uses a fixed random seed for reproducible data splits and cross-validation:
+
+- `RANDOM_STATE = 42`
+- Training/test split: **80% / 20%**
+- Split type: stratified by the `y` target
+- Cross-validation: **5-fold stratified cross-validation**
+- Cross-validation splitting: shuffled with `RANDOM_STATE = 42`
+
+Use the pinned dependencies below to reproduce the tested environment:
+
+| Package | Tested version |
+|---|---:|
+| NumPy | 2.2.6 |
+| pandas | 2.3.0 |
+| Matplotlib | 3.10.3 |
+| seaborn | 0.13.2 |
+| SciPy | 1.14.1 |
+| statsmodels | 0.14.4 |
+| scikit-learn | 1.8.0 |
+| Jupyter | 1.1.1 |
+| ipykernel | 6.29.5 |
+
+Install the exact versions with:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Generated plots and numerical results may vary slightly with different operating systems or dependency versions.
 
 ## Project Structure
 
@@ -110,14 +155,15 @@ The notebook can also be opened and run in VS Code with a Python and Jupyter ext
 
 ## Dependencies
 
-- NumPy
-- pandas
-- Matplotlib
-- seaborn
-- SciPy
-- statsmodels
-- scikit-learn
-- Jupyter
+- NumPy 2.2.6
+- pandas 2.3.0
+- Matplotlib 3.10.3
+- seaborn 0.13.2
+- SciPy 1.14.1
+- statsmodels 0.14.4
+- scikit-learn 1.8.0
+- Jupyter 1.1.1
+- ipykernel 6.29.5
 
 ## Expected Results
 
