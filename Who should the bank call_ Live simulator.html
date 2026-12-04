@@ -1,0 +1,113 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Who should the bank call? Live simulator</title>
+<style>
+:root{--bg:#f6f1ea;--card:#fff;--ink:#1d1a18;--mut:#5b4d45;--line:#d9cfc4;--brand:#8a1c04;--pos:#8a1c04;--neg:#3b3431;--warn:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1412;--card:#2c211d;--ink:#f6f1ea;--mut:#cdbcb1;--line:#4a3a33;--brand:#f0a58a;--pos:#f0a58a;--neg:#8d8a88;--warn:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1412;--card:#2c211d;--ink:#f6f1ea;--mut:#cdbcb1;--line:#4a3a33;--brand:#f0a58a;--pos:#f0a58a;--neg:#8d8a88;--warn:#ff8a80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 "Helvetica Neue",Arial,sans-serif}
+header{background:linear-gradient(90deg,#8a1c04 0%,#8a1c04 55%,#1c1412 100%);color:#fff;padding:22px 24px;position:relative;overflow:hidden;border-bottom:6px solid #000}
+header>*{position:relative}
+#sun{position:absolute;right:-30px;top:-70px;height:230px;width:230px;opacity:.3;stroke:#fff;stroke-width:5;stroke-linecap:round}
+.kk{margin:0 0 4px;font-size:14px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+h1{margin:0;font-size:28px}header p{margin:4px 0 0;opacity:.9}
+main{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:20px;padding:20px 24px;max-width:1280px;margin:auto}
+@media (max-width:860px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--brand);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+h2{font-size:20px;margin:0 0 12px;color:var(--brand)}
+label{display:block;font-size:15px;color:var(--mut);margin:12px 0 4px}
+select,button{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+input[type=range]{width:100%;accent-color:var(--brand)}
+.val{float:right;font-weight:700;color:var(--ink)}
+.pre{display:flex;gap:8px}.pre button{cursor:pointer;font-weight:700}.pre button:hover,.pre button.on,#rev{background:var(--brand);color:#fff;border-color:var(--brand)}
+.pre button.on{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--brand)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pre button:hover,:root:not([data-theme="light"]) .pre button.on,:root:not([data-theme="light"]) #rev{color:#1c1412}}
+:root[data-theme="dark"] .pre button:hover,:root[data-theme="dark"] .pre button.on,:root[data-theme="dark"] #rev{color:#1c1412}
+.row{display:grid;grid-template-columns:150px 1fr 64px;align-items:center;gap:8px;margin:6px 0;font-size:16px}
+.track{position:relative;height:20px;background:var(--bg);border-radius:6px}
+.track:after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--mut)}
+.bar{position:absolute;top:2px;bottom:2px;border-radius:4px}
+.v{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:56px;font-weight:700;line-height:1;color:var(--brand)}
+.gauge{position:relative;height:28px;background:var(--bg);border-radius:8px;margin:14px 0 6px;border:1px solid var(--line)}
+.fill{position:absolute;left:0;top:0;bottom:0;background:var(--brand);border-radius:7px;opacity:.85}
+.thr{position:absolute;top:-8px;bottom:-8px;width:3px;background:var(--ink)}
+.f{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;color:var(--mut);margin:6px 0}
+.verdict{display:inline-block;padding:8px 16px;border-radius:999px;font-weight:700;color:#fff;margin-top:8px}
+.call{background:var(--pos)}.skip{background:var(--neg)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .verdict{color:#1c1412}}
+.warn{color:var(--warn);font-weight:700;font-size:15px;margin-top:6px}
+#out{transition:filter .3s}#out.hid{filter:blur(16px);pointer-events:none;user-select:none}
+.wrap{position:relative}#rev{position:absolute;left:50%;top:40%;transform:translateX(-50%);width:auto;padding:14px 26px;font-weight:700;z-index:2;cursor:pointer}
+.sm{font-size:14px;color:var(--mut)}
+</style></head><body>
+<header><svg id="sun" viewBox="-100 -100 200 200" aria-hidden="true"></svg><p class="kk">AIMS Senegal · Machine Learning · Group 5</p><h1>Who should the bank call?</h1><p>Live logistic regression simulator, Bank Marketing data, Group 5</p></header>
+<main>
+<section>
+<div class="card"><h2>1. Build a client</h2>
+<div class="pre"><button id="pA">Client A</button><button id="pB">Client B</button></div>
+<div id="ctl"></div></div>
+<div class="card"><h2>3. Cost of a mistake</h2>
+<label>A missed subscriber costs k wasted calls <span class="val" id="kv"></span></label>
+<input type="range" id="k" min="1" max="30" step="1" value="10">
+<p class="sm">Threshold t* = 1 / (1 + k). Call the client if p is at least t*.</p></div>
+</section>
+<section class="wrap">
+<button id="rev" hidden>Reveal the model’s answer</button>
+<div id="out">
+<div class="card"><h2>2. The model adds up the weights</h2>
+<p class="sm">Bars show each group’s push on the score η. Right means “yes”, left means “no”.</p>
+<div id="bars"></div><div class="f" id="fe"></div></div>
+<div class="card"><h2>Probability and decision</h2>
+<div class="big" id="p"></div>
+<div class="gauge"><div class="fill" id="fill"></div><div class="thr" id="thr"></div></div>
+<div class="sm">Black line: threshold t*</div>
+<div class="f" id="fp"></div><div class="f" id="ft"></div>
+<span class="verdict" id="vd"></span></div>
+</div>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hide"> Hide the answer so the class can guess first</label>
+</section></main>
+<script>
+const M={"const":-2.49685,"coef":{"age":0.01367,"campaign":-0.13443,"previous":-0.04145,"cons.price.idx":-0.01388,"cons.conf.idx":0.08637,"nr.employed":-0.75664,"contacted_before":1.48955,"pdays_clean":-0.04425,"job_blue-collar":-0.17851,"job_entrepreneur":-0.04476,"job_housemaid":-0.06389,"job_management":-0.05866,"job_retired":0.27187,"job_self-employed":-0.03934,"job_services":-0.13654,"job_student":0.22782,"job_technician":-0.03723,"job_unemployed":-0.17325,"job_unknown":-0.09673,"marital_married":0.09825,"marital_single":0.15251,"marital_unknown":0.43063,"education_basic.6y":0.15029,"education_basic.9y":-0.06335,"education_high.school":0.01189,"education_illiterate":0.8625,"education_professional.course":-0.00098,"education_university.degree":0.06053,"education_unknown":0.11113,"default_unknown_or_yes":-0.25046,"housing_unknown":-0.00472,"housing_yes":-0.05432,"loan_unknown":-0.00472,"loan_yes":0.00176,"contact_telephone":-0.49429,"month_aug":-0.18685,"month_dec":0.21406,"month_jul":0.16732,"month_jun":0.23413,"month_mar":0.79923,"month_may":-0.68895,"month_nov":-0.36784,"month_oct":-0.19303,"month_sep":-0.52526,"day_of_week_mon":-0.19275,"day_of_week_thu":0.02401,"day_of_week_tue":-0.00901,"day_of_week_wed":0.11891,"poutcome_nonexistent":0.42411,"poutcome_success":0.60882},"mu":{"age":40.01712,"campaign":2.56196,"previous":0.1738,"pdays_clean":0.22298,"cons.price.idx":93.57561,"cons.conf.idx":-40.50982,"nr.employed":5166.90595},"sd":{"age":10.45335,"campaign":2.76997,"previous":0.49858,"pdays_clean":1.36718,"cons.price.idx":0.57947,"cons.conf.idx":4.62907,"nr.employed":72.39789},"cats":{"job":["admin.","blue-collar","entrepreneur","housemaid","management","retired","self-employed","services","student","technician","unemployed","unknown"]},"refs":{"job":"admin.","marital":"divorced","education":"basic.4y","default":"no","housing":"no","loan":"no","contact":"cellular","month":"apr","day_of_week":"fri","poutcome":"failure"},"range":{"nr.employed":[4963.6,5228.1]}};
+const $=i=>document.getElementById(i),C=M.coef;
+const PRE={A:{age:31,job:"admin.",marital:"single",education:"university.degree",default:"no",housing:"yes",loan:"no",contact:"cellular",month:"jul",day_of_week:"fri",campaign:2,previous:2,poutcome:"success","cons.price.idx":94.215,"cons.conf.idx":-40.3,"nr.employed":4991.6,contacted_before:1,pdays_clean:13},
+B:{age:34,job:"blue-collar",marital:"married",education:"basic.4y",default:"unknown_or_yes",housing:"yes",loan:"no",contact:"telephone",month:"jun",day_of_week:"tue",campaign:8,previous:0,poutcome:"nonexistent","cons.price.idx":94.465,"cons.conf.idx":-41.8,"nr.employed":5228.1,contacted_before:0,pdays_clean:0}};
+let S={...PRE.A};
+const MONTHS=["mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+const F=[["job","Job","sel",M.cats.job],["age","Age","rng",[17,90,1]],["contact","Contact channel","sel",["cellular","telephone"]],["month","Month of the call","sel",MONTHS],["campaign","Calls in this campaign","rng",[1,20,1]],["poutcome","Previous campaign","sel",["nonexistent","failure","success"]],["pdays_clean","Days since last contact","rng",[0,27,1]],["nr.employed","Employment indicator (nr.employed)","rng",[4800,5400,1]]];
+const el={};
+F.forEach(([k,l,t,o])=>{const d=document.createElement("div");
+ d.innerHTML=`<label>${l} <span class="val" id="v_${k}"></span></label>`+(t=="sel"?`<select id="c_${k}">${o.map(x=>`<option>${x}</option>`).join("")}</select>`:`<input type="range" id="c_${k}" min="${o[0]}" max="${o[1]}" step="${o[2]}">`);
+ $("ctl").appendChild(d);el[k]=$("c_"+k);
+ el[k].oninput=()=>{S[k]=t=="sel"?el[k].value:+el[k].value;if(k=="poutcome")pc();mark("");render()}});
+const nw=document.createElement("div");nw.className="warn";nw.id="nw";$("ctl").appendChild(nw);
+function pc(){if(S.poutcome=="nonexistent"){S.contacted_before=0;S.pdays_clean=0;S.previous=0}else{if(!S.contacted_before){S.pdays_clean=13;S.previous=Math.max(S.previous,1)}S.contacted_before=1}}
+function sync(){F.forEach(([k])=>el[k].value=S[k]);}
+function mark(n){["A","B"].forEach(x=>{$("p"+x).classList.toggle("on",x==n);$("p"+x).setAttribute("aria-pressed",x==n)})}
+$("pA").onclick=()=>{S={...PRE.A};mark("A");sync();render()};$("pB").onclick=()=>{S={...PRE.B};mark("B");sync();render()};
+const cat=c=>S[c]===M.refs[c]?0:(C[c+"_"+S[c]]||0);
+const num=c=>C[c]*(S[c]-M.mu[c])/M.sd[c];
+function groups(){return[["Previous campaign",cat("poutcome")+C.contacted_before*S.contacted_before+num("pdays_clean")+num("previous")],["Contact channel",cat("contact")],["Month",cat("month")],["Economy (nr.employed)",num("nr.employed")],["Calls this campaign",num("campaign")],["Job",cat("job")],["Age",num("age")],["Other (held fixed)",cat("marital")+cat("education")+cat("default")+cat("housing")+cat("loan")+cat("day_of_week")+num("cons.price.idx")+num("cons.conf.idx")]]}
+const f=(x,d=2)=>(x>=0?"+":"\u2212")+Math.abs(x).toFixed(d);
+function render(){
+ F.forEach(([k])=>{$("v_"+k).textContent=k=="nr.employed"?S[k].toFixed(0):S[k]});
+ el.pdays_clean.disabled=!S.contacted_before;
+ const r=M.range["nr.employed"];$("nw").textContent=(S["nr.employed"]<r[0]||S["nr.employed"]>r[1])?`Outside the training range [${r[0].toFixed(0)}, ${r[1].toFixed(0)}]: the model extrapolates blindly.`:"";
+ const g=groups().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+ const rows=[["Intercept",M.const],...g];const eta=rows.reduce((s,x)=>s+x[1],0);
+ const sc=Math.max(2,...rows.map(x=>Math.abs(x[1])));
+ $("bars").innerHTML=rows.map(([n,v])=>`<div class="row"><span>${n}</span><div class="track"><div class="bar" style="background:${v>=0?"var(--pos)":"var(--neg)"};left:${v>=0?50:50+v/sc*50}%;width:${Math.abs(v)/sc*50}%"></div></div><span class="v">${f(v)}</span></div>`).join("");
+ $("fe").textContent="\u03b7 = "+rows.map(x=>f(x[1])).join(" ")+" = "+f(eta,3);
+ const p=1/(1+Math.exp(-eta)),k=+$("k").value,t=1/(1+k);
+ $("kv").textContent="k = "+k;
+ $("p").textContent=(p*100).toFixed(1)+"%";
+ $("fill").style.width=Math.min(100,p*100)+"%";$("thr").style.left=(t*100)+"%";
+ $("fp").textContent=`p = 1 / (1 + e^(\u2212\u03b7)) = ${p.toFixed(3)}`;
+ $("ft").textContent=`t* = 1 / (1 + ${k}) = ${t.toFixed(3)}`;
+ const go=p>=t;$("vd").textContent=go?"Call this client":"Do not call";$("vd").className="verdict "+(go?"call":"skip");
+}
+$("k").oninput=render;
+$("hide").onchange=()=>{const h=$("hide").checked;$("out").classList.toggle("hid",h);$("rev").hidden=!h};
+$("rev").onclick=()=>{$("hide").checked=false;$("out").classList.remove("hid");$("rev").hidden=true};
+(()=>{let s="";for(let i=0;i<36;i++){const a=i*Math.PI/18,r=42+(i%3)*10;s+=`<line x1="${(Math.cos(a)*r).toFixed(1)}" y1="${(Math.sin(a)*r).toFixed(1)}" x2="${(Math.cos(a)*95).toFixed(1)}" y2="${(Math.sin(a)*95).toFixed(1)}"/>`}$("sun").innerHTML=s})();
+mark("A");sync();render();
+</script></body></html>
